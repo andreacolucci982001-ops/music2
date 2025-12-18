@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrandTune - Carica e cerca tracce audio e video</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Tutti gli stili CSS rimangono uguali con aggiunte per i video */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            color: #4cc9f0;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        header .subtitle {
+            font-size: 1.2rem;
+            color: #a9a9a9;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .sidebar {
+            flex: 0 0 300px;
+            background: rgba(30, 30, 46, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .content {
+            flex: 1;
+            background: rgba(30, 30, 46, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+        }
+
+        .upload-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .upload-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: linear-gradient(to right, #4361ee, #3a0ca3);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(67, 97, 238, 0.4);
+        }
+
+        .upload-btn.video {
+            background: linear-gradient(to right, #f72585, #b5179e);
+        }
+
+        .upload-btn.video:hover {
+            box-shadow: 0 7px 15px rgba(247, 37, 133, 0.4);
+        }
+
+        .media-type-toggle {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 20px;
+        }
+
+        .type-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #a9a9a9;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .type-btn.active {
+            background: #4361ee;
+            color: white;
+        }
+
+        .type-btn.video.active {
+            background: #f72585;
+        }
+
+        .filter-section, .stats-section {
+            margin-bottom: 30px;
+        }
+
+        .filter-section h3, .stats-section h3 {
+            color: #4cc9f0;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+        }
+
+        .genre-filters {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .genre-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #f0f0f0;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+
+        .genre-btn:hover {
+            background: rgba(67, 97, 238, 0.3);
+        }
+
+        .genre-btn.active {
+            background: linear-gradient(to right, #4361ee, #3a0ca3);
+            font-weight: 600;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            flex: 1;
+            margin: 0 5px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #4cc9f0;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #a9a9a9;
+            margin-top: 5px;
+        }
+
+        .search-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            align-items: center;
+            padding: 0 15px;
+        }
+
+        .search-box i {
+            color: #a9a9a9;
+            font-size: 1.2rem;
+        }
+
+        .search-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 15px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-box button {
+            background: #4361ee;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .search-box button:hover {
+            background: #3a0ca3;
+        }
+
+        .sort-options {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0 20px;
+            border-radius: 10px;
+        }
+
+        .sort-options select {
+            background: rgba(30, 30, 46, 0.9);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .media-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .media-card {
+            background: rgba(40, 40, 60, 0.8);
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .media-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: rgba(67, 97, 238, 0.3);
+        }
+
+        .media-card.playing {
+            border-color: #4361ee;
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .media-card.video {
+            border-left: 4px solid #f72585;
+        }
+
+        .media-card.video .media-type {
+            background: rgba(247, 37, 133, 0.2);
+            color: #f72585;
+        }
+
+        .media-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .media-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #f0f0f0;
+            margin-bottom: 5px;
+        }
+
+        .media-artist {
+            color: #a9a9a9;
+            font-size: 1rem;
+        }
+
+        .media-type {
+            background: rgba(67, 97, 238, 0.2);
+            color: #4cc9f0;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .media-genre {
+            background: rgba(76, 201, 240, 0.2);
+            color: #4cc9f0;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        .media-info {
+            display: flex;
+            justify-content: space-between;
+            color: #a9a9a9;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .media-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .play-btn {
+            background: #4361ee;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .media-card.video .play-btn {
+            background: #f72585;
+        }
+
+        .play-btn:hover {
+            background: #3a0ca3;
+            transform: scale(1.1);
+        }
+
+        .media-card.video .play-btn:hover {
+            background: #b5179e;
+        }
+
+        .delete-btn {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: rgba(220, 53, 69, 0.4);
+        }
+
+        .loading {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 50px;
+            color: #a9a9a9;
+            font-size: 1.2rem;
+        }
+
+        .loading i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #4cc9f0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #a9a9a9;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 20px;
+        }
+
+        /* Media Player Fisso */
+        .media-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(20, 20, 35, 0.95);
+            padding: 15px 30px;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .track-info {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        #current-track-title {
+            display: block;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: white;
+        }
+
+        #current-track-artist {
+            font-size: 0.9rem;
+            color: #a9a9a9;
+        }
+
+        .player-type {
+            background: rgba(247, 37, 133, 0.2);
+            color: #f72585;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .player-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .player-controls button {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .player-controls button:hover {
+            background: #4361ee;
+        }
+
+        .video-mode .player-controls button:hover {
+            background: #f72585;
+        }
+
+        .progress-container {
+            flex: 2;
+            min-width: 300px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #4361ee, #4cc9f0);
+            border-radius: 3px;
+            width: 0%;
+        }
+
+        .video-mode .progress {
+            background: linear-gradient(to right, #f72585, #b5179e);
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .volume-control i {
+            color: #a9a9a9;
+        }
+
+        #volume-slider {
+            width: 100px;
+            height: 6px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        #volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #4cc9f0;
+            cursor: pointer;
+        }
+
+        /* Modal per il caricamento */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: rgba(30, 30, 46, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            color: #4cc9f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .video-modal .modal-header h2 {
+            color: #f72585;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: #a9a9a9;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #f0f0f0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #4361ee;
+        }
+
+        .video-modal .form-group input:focus,
+        .video-modal .form-group select:focus {
+            border-color: #f72585;
+        }
+
+        .file-drop-area {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .file-drop-area:hover, .file-drop-area.dragover {
+            border-color: #4361ee;
+            background: rgba(67, 97, 238, 0.05);
+        }
+
+        .video-modal .file-drop-area:hover,
+        .video-modal .file-drop-area.dragover {
+            border-color: #f72585;
+            background: rgba(247, 37, 133, 0.05);
+        }
+
+        .file-drop-area i {
+            color: #4cc9f0;
+            margin-bottom: 15px;
+        }
+
+        .video-modal .file-drop-area i {
+            color: #f72585;
+        }
+
+        .file-drop-area p {
+            margin: 10px 0;
+        }
+
+        .file-types {
+            font-size: 0.9rem;
+            color: #a9a9a9;
+            margin-bottom: 20px;
+        }
+
+        .browse-btn {
+            background: #4361ee;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+
+        .video-modal .browse-btn {
+            background: #f72585;
+        }
+
+        .browse-btn:hover {
+            background: #3a0ca3;
+        }
+
+        .video-modal .browse-btn:hover {
+            background: #b5179e;
+        }
+
+        .file-details {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .media-preview {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .media-preview audio,
+        .media-preview video {
+            width: 100%;
+            margin-top: 10px;
+            max-height: 200px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .cancel-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .cancel-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .upload-progress {
+            margin-top: 25px;
+            display: none;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            color: #a9a9a9;
+        }
+
+        .upload-result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .success-message {
+            text-align: center;
+            color: #4cc9f0;
+        }
+
+        .video-modal .success-message {
+            color: #f72585;
+        }
+
+        .success-message i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .error-message {
+            text-align: center;
+            color: #dc3545;
+        }
+
+        .error-message i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        /* Video player fullscreen */
+        .video-fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 3000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .video-fullscreen video {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+        }
+
+        .close-fullscreen {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Debug section */
+        .debug-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 1100px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                flex: none;
+                width: 100%;
+            }
+            
+            .media-list {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .search-section {
+                flex-direction: column;
+            }
+            
+            .search-box {
+                min-width: 100%;
+            }
+            
+            .media-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .progress-container {
+                min-width: 100%;
+                order: 4;
+            }
+            
+            .player-info {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-music"></i> BrandTune</h1>
+            <p class="subtitle">Carica, organizza e cerca le tue tracce audio e video musicali</p>
+        </header>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="upload-section">
+                    <div class="media-type-toggle">
+                        <button class="type-btn active" data-type="audio">
+                            <i class="fas fa-music"></i> Audio
+                        </button>
+                        <button class="type-btn video" data-type="video">
+                            <i class="fas fa-video"></i> Video
+                        </button>
+                    </div>
+                    <div class="upload-options">
+                        <button id="open-upload-audio-modal" class="upload-btn">
+                            <i class="fas fa-cloud-upload-alt"></i> Carica Nuova Traccia Audio
+                        </button>
+                        <button id="open-upload-video-modal" class="upload-btn video">
+                            <i class="fas fa-cloud-upload-alt"></i> Carica Nuovo Video Musicale
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3><i class="fas fa-filter"></i> Filtra per Genere</h3>
+                    <div class="genre-filters">
+                        <button class="genre-btn active" data-genere="tutti">Tutti i Generi</button>
+                        <button class="genre-btn" data-genere="pop">Pop</button>
+                        <button class="genre-btn" data-genere="rock">Rock</button>
+                        <button class="genre-btn" data-genere="hiphop">Hip Hop</button>
+                        <button class="genre-btn" data-genere="jazz">Jazz</button>
+                        <button class="genre-btn" data-genere="classica">Classica</button>
+                        <button class="genre-btn" data-genere="elettronica">Elettronica</button>
+                        <button class="genre-btn" data-genere="reggae">Reggae</button>
+                        <button class="genre-btn" data-genere="blues">Blues</button>
+                    </div>
+                </div>
+
+                <div class="stats-section">
+                    <h3><i class="fas fa-chart-bar"></i> Statistiche</h3>
+                    <div class="stats">
+                        <div class="stat">
+                            <span class="stat-value" id="total-audio">0</span>
+                            <span class="stat-label">Tracce Audio</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value" id="total-video">0</span>
+                            <span class="stat-label">Video Musicali</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-value" id="total-size">0 MB</span>
+                            <span class="stat-label">Spazio totale</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="debug-section">
+                    <button id="debug-btn" class="upload-btn" style="background: #ff6b6b;">
+                        <i class="fas fa-bug"></i> Debug Database
+                    </button>
+                </div>
+            </div>
+
+            <div class="content">
+                <div class="search-section">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Cerca tracce audio o video per titolo o artista...">
+                        <button id="search-btn">Cerca</button>
+                    </div>
+                    <div class="sort-options">
+                        <span>Ordina per:</span>
+                        <select id="sort-select">
+                            <option value="data_desc">Più recenti</option>
+                            <option value="data_asc">Più vecchi</option>
+                            <option value="titolo_asc">Titolo (A-Z)</option>
+                            <option value="titolo_desc">Titolo (Z-A)</option>
+                            <option value="durata_asc">Durata (corta)</option>
+                            <option value="durata_desc">Durata (lunga)</option>
+                            <option value="tipo">Tipo (Audio/Video)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="media-list" id="media-list">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Caricamento contenuti multimediali...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>BrandTune &copy; 2025 - Supporta Audio e Video Musicali</p>
+        </footer>
+    </div>
+
+    <!-- Media player fisso in basso -->
+    <div class="media-player" id="media-player">
+        <div class="player-info">
+            <div class="track-info">
+                <span id="current-track-title">Nessun contenuto selezionato</span>
+                <span id="current-track-artist"></span>
+                <span id="player-type-badge" class="player-type"></span>
+            </div>
+            <div class="player-controls">
+                <button id="prev-btn"><i class="fas fa-step-backward"></i></button>
+                <button id="play-btn"><i class="fas fa-play"></i></button>
+                <button id="next-btn"><i class="fas fa-step-forward"></i></button>
+                <button id="fullscreen-btn" style="display:none;"><i class="fas fa-expand"></i></button>
+            </div>
+            <div class="progress-container">
+                <span id="current-time">0:00</span>
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <span id="duration">0:00</span>
+            </div>
+            <div class="volume-control">
+                <i class="fas fa-volume-up"></i>
+                <input type="range" id="volume-slider" min="0" max="100" value="70">
+            </div>
+        </div>
+    </div>
+
+    <!-- Fullscreen video player -->
+    <div class="video-fullscreen" id="video-fullscreen">
+        <video id="fullscreen-video" controls></video>
+        <button class="close-fullscreen" id="close-fullscreen">&times;</button>
+    </div>
+
+    <!-- Modal per il caricamento audio -->
+    <div class="modal" id="upload-audio-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-cloud-upload-alt"></i> Carica Nuova Traccia Audio</h2>
+                <button class="close-modal" id="close-audio-modal">&times;</button>
+            </div>
+            
+            <div class="upload-form">
+                <div class="form-group">
+                    <label for="audio-file"><i class="fas fa-file-audio"></i> Seleziona File Audio</label>
+                    <div class="file-drop-area" id="audio-drop-area">
+                        <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                        <p>Trascina qui il tuo file audio o clicca per selezionarlo</p>
+                        <p class="file-types">Supportati: MP3, WAV, OGG, M4A, FLAC (max 50MB)</p>
+                        <input type="file" id="audio-file" accept=".mp3,.wav,.ogg,.m4a,.flac" style="display: none;">
+                        <button class="browse-btn" id="audio-browse-btn">Sfoglia File</button>
+                    </div>
+                    <div class="file-info" id="audio-file-info"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="audio-title"><i class="fas fa-heading"></i> Titolo della traccia</label>
+                    <input type="text" id="audio-title" placeholder="Es: My Favorite Song">
+                </div>
+
+                <div class="form-group">
+                    <label for="audio-artist"><i class="fas fa-user"></i> Artista</label>
+                    <input type="text" id="audio-artist" placeholder="Es: John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="audio-genre"><i class="fas fa-tags"></i> Genere</label>
+                    <select id="audio-genre">
+                        <option value="pop">Pop</option>
+                        <option value="rock">Rock</option>
+                        <option value="hiphop">Hip Hop</option>
+                        <option value="jazz">Jazz</option>
+                        <option value="classica">Classica</option>
+                        <option value="elettronica">Elettronica</option>
+                        <option value="reggae">Reggae</option>
+                        <option value="blues">Blues</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-info-circle"></i> Anteprima Audio</label>
+                    <div class="media-preview" id="audio-preview">
+                        <p>Nessun file selezionato</p>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button id="upload-audio-btn" class="upload-btn">
+                        <i class="fas fa-upload"></i> Carica Traccia Audio
+                    </button>
+                    <button class="cancel-btn" id="cancel-audio-upload">
+                        <i class="fas fa-times"></i> Annulla
+                    </button>
+                </div>
+
+                <div class="upload-progress" id="audio-upload-progress">
+                    <div class="progress-bar">
+                        <div class="progress" id="audio-upload-progress-bar"></div>
+                    </div>
+                    <p class="progress-text" id="audio-progress-text">Caricamento in corso...</p>
+                </div>
+
+                <div class="upload-result" id="audio-upload-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal per il caricamento video -->
+    <div class="modal video-modal" id="upload-video-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-cloud-upload-alt"></i> Carica Nuovo Video Musicale</h2>
+                <button class="close-modal" id="close-video-modal">&times;</button>
+            </div>
+            
+            <div class="upload-form">
+                <div class="form-group">
+                    <label for="video-file"><i class="fas fa-file-video"></i> Seleziona File Video</label>
+                    <div class="file-drop-area" id="video-drop-area">
+                        <i class="fas fa-cloud-upload-alt fa-3x"></i>
+                        <p>Trascina qui il tuo file video o clicca per selezionarlo</p>
+                        <p class="file-types">Supportati: MP4, AVI, MOV, MKV, WebM (max 200MB)</p>
+                        <input type="file" id="video-file" accept=".mp4,.avi,.mov,.mkv,.webm" style="display: none;">
+                        <button class="browse-btn" id="video-browse-btn">Sfoglia File</button>
+                    </div>
+                    <div class="file-info" id="video-file-info"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="video-title"><i class="fas fa-heading"></i> Titolo del video</label>
+                    <input type="text" id="video-title" placeholder="Es: My Music Video">
+                </div>
+
+                <div class="form-group">
+                    <label for="video-artist"><i class="fas fa-user"></i> Artista</label>
+                    <input type="text" id="video-artist" placeholder="Es: John Doe">
+                </div>
+
+                <div class="form-group">
+                    <label for="video-genre"><i class="fas fa-tags"></i> Genere</label>
+                    <select id="video-genre">
+                        <option value="pop">Pop</option>
+                        <option value="rock">Rock</option>
+                        <option value="hiphop">Hip Hop</option>
+                        <option value="jazz">Jazz</option>
+                        <option value="classica">Classica</option>
+                        <option value="elettronica">Elettronica</option>
+                        <option value="reggae">Reggae</option>
+                        <option value="blues">Blues</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-info-circle"></i> Anteprima Video</label>
+                    <div class="media-preview" id="video-preview">
+                        <p>Nessun file selezionato</p>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button id="upload-video-btn" class="upload-btn video">
+                        <i class="fas fa-upload"></i> Carica Video Musicale
+                    </button>
+                    <button class="cancel-btn" id="cancel-video-upload">
+                        <i class="fas fa-times"></i> Annulla
+                    </button>
+                </div>
+
+                <div class="upload-progress" id="video-upload-progress">
+                    <div class="progress-bar">
+                        <div class="progress" id="video-upload-progress-bar"></div>
+                    </div>
+                    <p class="progress-text" id="video-progress-text">Caricamento in corso...</p>
+                </div>
+
+                <div class="upload-result" id="video-upload-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // CONFIGURAZIONE SUPABASE CON I TUOI DATI
+        const SUPABASE_URL = 'https://jamlmyhqdyxlwjmaewyg.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImphbWxteWhxZHl4bHdqbWFld3lnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjYwNDAzMzQsImV4cCI6MjA4MTYxNjMzNH0.rg2RugxsbWQ8t4CQpskLBNjgFvdgF3MH18FJCN5VHKU';
+        
+        // Variabili globali
+        let supabaseClient;
+        let mediaList, searchInput, searchBtn, sortSelect, genreButtons, totalAudioEl, totalVideoEl, totalSizeEl;
+        let typeButtons, openUploadAudioModalBtn, openUploadVideoModalBtn, uploadAudioModal, uploadVideoModal;
+        let closeAudioModalBtn, closeVideoModalBtn, cancelAudioUploadBtn, cancelVideoUploadBtn;
+        let mediaPlayer, currentTrackTitle, currentTrackArtist, playBtn, prevBtn, nextBtn, fullscreenBtn, progress;
+        let currentTimeEl, durationEl, volumeSlider, playerTypeBadge;
+        let audioFileInput, videoFileInput, audioDropArea, videoDropArea, audioBrowseBtn, videoBrowseBtn;
+        let audioFileInfo, videoFileInfo, audioPreview, videoPreview;
+        let audioTitleInput, audioArtistInput, audioGenreSelect, videoTitleInput, videoArtistInput, videoGenreSelect;
+        let uploadAudioBtn, uploadVideoBtn, audioUploadProgress, videoUploadProgress;
+        let audioUploadProgressBar, videoUploadProgressBar, audioProgressText, videoProgressText;
+        let audioUploadResult, videoUploadResult, videoFullscreen, fullscreenVideo, closeFullscreenBtn;
+        let mediaElement, currentMediaIndex, mediaItems, isPlaying, currentGenre, currentSearch, currentSort, currentType;
+        let selectedAudioFile, selectedVideoFile, modalAudioElement, modalVideoElement;
+
+        // Inizializza l'applicazione
+        document.addEventListener('DOMContentLoaded', () => {
+            initApp();
+        });
+
+        // Funzione di inizializzazione
+        function initApp() {
+            // Inizializza Supabase Client
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            
+            // Inizializza elementi DOM
+            initDOMElements();
+            
+            // Inizializza stato
+            initAppState();
+            
+            // Configura event listener
+            setupEventListeners();
+            
+            // Carica dati iniziali
+            loadInitialData();
+            
+            // Test connessione Supabase
+            testSupabaseConnection();
+        }
+
+        // Inizializza elementi DOM
+        function initDOMElements() {
+            mediaList = document.getElementById('media-list');
+            searchInput = document.getElementById('search-input');
+            searchBtn = document.getElementById('search-btn');
+            sortSelect = document.getElementById('sort-select');
+            genreButtons = document.querySelectorAll('.genre-btn');
+            typeButtons = document.querySelectorAll('.type-btn');
+            totalAudioEl = document.getElementById('total-audio');
+            totalVideoEl = document.getElementById('total-video');
+            totalSizeEl = document.getElementById('total-size');
+            
+            openUploadAudioModalBtn = document.getElementById('open-upload-audio-modal');
+            openUploadVideoModalBtn = document.getElementById('open-upload-video-modal');
+            uploadAudioModal = document.getElementById('upload-audio-modal');
+            uploadVideoModal = document.getElementById('upload-video-modal');
+            closeAudioModalBtn = document.getElementById('close-audio-modal');
+            closeVideoModalBtn = document.getElementById('close-video-modal');
+            cancelAudioUploadBtn = document.getElementById('cancel-audio-upload');
+            cancelVideoUploadBtn = document.getElementById('cancel-video-upload');
+
+            mediaPlayer = document.getElementById('media-player');
+            currentTrackTitle = document.getElementById('current-track-title');
+            currentTrackArtist = document.getElementById('current-track-artist');
+            playerTypeBadge = document.getElementById('player-type-badge');
+            playBtn = document.getElementById('play-btn');
+            prevBtn = document.getElementById('prev-btn');
+            nextBtn = document.getElementById('next-btn');
+            fullscreenBtn = document.getElementById('fullscreen-btn');
+            progress = document.getElementById('progress');
+            currentTimeEl = document.getElementById('current-time');
+            durationEl = document.getElementById('duration');
+            volumeSlider = document.getElementById('volume-slider');
+
+            audioFileInput = document.getElementById('audio-file');
+            videoFileInput = document.getElementById('video-file');
+            audioDropArea = document.getElementById('audio-drop-area');
+            videoDropArea = document.getElementById('video-drop-area');
+            audioBrowseBtn = document.getElementById('audio-browse-btn');
+            videoBrowseBtn = document.getElementById('video-browse-btn');
+            audioFileInfo = document.getElementById('audio-file-info');
+            videoFileInfo = document.getElementById('video-file-info');
+            audioPreview = document.getElementById('audio-preview');
+            videoPreview = document.getElementById('video-preview');
+            
+            audioTitleInput = document.getElementById('audio-title');
+            audioArtistInput = document.getElementById('audio-artist');
+            audioGenreSelect = document.getElementById('audio-genre');
+            videoTitleInput = document.getElementById('video-title');
+            videoArtistInput = document.getElementById('video-artist');
+            videoGenreSelect = document.getElementById('video-genre');
+            
+            uploadAudioBtn = document.getElementById('upload-audio-btn');
+            uploadVideoBtn = document.getElementById('upload-video-btn');
+            audioUploadProgress = document.getElementById('audio-upload-progress');
+            videoUploadProgress = document.getElementById('video-upload-progress');
+            audioUploadProgressBar = document.getElementById('audio-upload-progress-bar');
+            videoUploadProgressBar = document.getElementById('video-upload-progress-bar');
+            audioProgressText = document.getElementById('audio-progress-text');
+            videoProgressText = document.getElementById('video-progress-text');
+            audioUploadResult = document.getElementById('audio-upload-result');
+            videoUploadResult = document.getElementById('video-upload-result');
+            
+            videoFullscreen = document.getElementById('video-fullscreen');
+            fullscreenVideo = document.getElementById('fullscreen-video');
+            closeFullscreenBtn = document.getElementById('close-fullscreen');
+        }
+
+        // Inizializza stato app
+        function initAppState() {
+            mediaElement = null;
+            currentMediaIndex = 0;
+            mediaItems = [];
+            isPlaying = false;
+            currentGenre = 'tutti';
+            currentSearch = '';
+            currentSort = 'data_desc';
+            currentType = 'audio';
+            selectedAudioFile = null;
+            selectedVideoFile = null;
+            modalAudioElement = null;
+            modalVideoElement = null;
+            
+            mediaPlayer.style.display = 'none';
+            audioUploadProgress.style.display = 'none';
+            videoUploadProgress.style.display = 'none';
+            audioUploadResult.style.display = 'none';
+            videoUploadResult.style.display = 'none';
+            videoFullscreen.style.display = 'none';
+        }
+
+        // Test connessione Supabase
+        async function testSupabaseConnection() {
+            try {
+                const { data, error } = await supabaseClient.from('tracce_audio').select('count');
+                console.log('Connessione Supabase OK');
+            } catch (error) {
+                console.warn('Supabase non configurato, usando modalità demo:', error.message);
+            }
+        }
+
+        // Configura event listener
+        function setupEventListeners() {
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keyup', (e) => {
+                if (e.key === 'Enter') performSearch();
+            });
+            
+            sortSelect.addEventListener('change', () => {
+                currentSort = sortSelect.value;
+                handleSortChange();
+            });
+            
+            genreButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    genreButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentGenre = btn.dataset.genere;
+                    handleGenreChange();
+                });
+            });
+            
+            typeButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    typeButtons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentType = btn.dataset.type;
+                    loadMediaItems();
+                });
+            });
+            
+            openUploadAudioModalBtn.addEventListener('click', () => openUploadModal('audio'));
+            openUploadVideoModalBtn.addEventListener('click', () => openUploadModal('video'));
+            
+            closeAudioModalBtn.addEventListener('click', () => closeModal('audio'));
+            closeVideoModalBtn.addEventListener('click', () => closeModal('video'));
+            cancelAudioUploadBtn.addEventListener('click', () => closeModal('audio'));
+            cancelVideoUploadBtn.addEventListener('click', () => closeModal('video'));
+            
+            uploadAudioModal.addEventListener('click', (e) => {
+                if (e.target === uploadAudioModal) closeModal('audio');
+            });
+            
+            uploadVideoModal.addEventListener('click', (e) => {
+                if (e.target === uploadVideoModal) closeModal('video');
+            });
+            
+            playBtn.addEventListener('click', togglePlay);
+            prevBtn.addEventListener('click', playPrevious);
+            nextBtn.addEventListener('click', playNext);
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+            closeFullscreenBtn.addEventListener('click', closeFullscreen);
+            
+            volumeSlider.addEventListener('input', () => {
+                if (mediaElement) mediaElement.volume = volumeSlider.value / 100;
+            });
+            
+            // Debug button
+            document.getElementById('debug-btn').addEventListener('click', debugDatabase);
+            
+            setupUploadListeners();
+        }
+
+        // Configura event listener upload
+        function setupUploadListeners() {
+            audioBrowseBtn.addEventListener('click', () => audioFileInput.click());
+            videoBrowseBtn.addEventListener('click', () => videoFileInput.click());
+            
+            audioDropArea.addEventListener('click', () => audioFileInput.click());
+            videoDropArea.addEventListener('click', () => videoFileInput.click());
+            
+            audioFileInput.addEventListener('change', () => handleFileSelect('audio'));
+            videoFileInput.addEventListener('change', () => handleFileSelect('video'));
+            
+            [audioDropArea, videoDropArea].forEach(area => {
+                area.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    area.classList.add('dragover');
+                });
+                
+                area.addEventListener('dragleave', () => {
+                    area.classList.remove('dragover');
+                });
+                
+                area.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    area.classList.remove('dragover');
+                    
+                    if (e.dataTransfer.files.length) {
+                        const type = area.id.includes('audio') ? 'audio' : 'video';
+                        if (type === 'audio') {
+                            audioFileInput.files = e.dataTransfer.files;
+                            handleFileSelect('audio');
+                        } else {
+                            videoFileInput.files = e.dataTransfer.files;
+                            handleFileSelect('video');
+                        }
+                    }
+                });
+            });
+            
+            uploadAudioBtn.addEventListener('click', () => uploadMedia('audio'));
+            uploadVideoBtn.addEventListener('click', () => uploadMedia('video'));
+        }
+
+        // Carica dati iniziali
+        async function loadInitialData() {
+            showLoading();
+            
+            try {
+                await loadMediaItems();
+            } catch (error) {
+                console.error('Errore caricamento iniziale:', error);
+                loadSampleMedia();
+            }
+        }
+
+        // Carica contenuti multimediali
+        async function loadMediaItems() {
+            showLoading();
+            
+            try {
+                console.log(`Caricamento ${currentType} con ordinamento:`, currentSort);
+                
+                // Determina la tabella in base al tipo
+                const tableName = currentType === 'audio' ? 'tracce_audio' : 'video_musicali';
+                
+                let query = supabaseClient.from(tableName).select('*');
+                
+                // Filtra per genere se non è "tutti"
+                if (currentGenre !== 'tutti') {
+                    query = query.eq('genere', currentGenre);
+                }
+                
+                // Filtra per ricerca
+                if (currentSearch) {
+                    query = query.or(`titolo.ilike.%${currentSearch}%,artista.ilike.%${currentSearch}%`);
+                }
+                
+                // Applica ordinamento
+                const [field, order] = currentSort.split('_');
+                let sortField;
+                let sortOptions = { ascending: order === 'asc' };
+                
+                switch(field) {
+                    case 'titolo':
+                        sortField = 'titolo';
+                        break;
+                    case 'durata':
+                        sortField = 'durata';
+                        break;
+                    case 'data':
+                        sortField = 'data_caricamento';
+                        break;
+                    case 'tipo':
+                        // Per tipo ordiniamo solo se stiamo mostrando entrambi
+                        sortField = 'data_caricamento';
+                        break;
+                    default:
+                        sortField = 'data_caricamento';
+                        sortOptions.ascending = false;
+                }
+                
+                query = query.order(sortField, sortOptions);
+                
+                const { data, error } = await query;
+                
+                if (error) {
+                    console.error('Errore query Supabase:', error);
+                    throw error;
+                }
+                
+                // Aggiungi tipo ai dati
+                const typedData = (data || []).map(item => ({
+                    ...item,
+                    tipo: currentType
+                }));
+                
+                // Se stiamo mostrando tutti i tipi, dobbiamo fare una query combinata
+                if (currentType === 'audio') {
+                    mediaItems = typedData;
+                } else if (currentType === 'video') {
+                    mediaItems = typedData;
+                }
+                
+                console.log(`Caricati ${mediaItems.length} contenuti ${currentType}`);
+                
+                if (mediaItems.length === 0) {
+                    showNoMediaMessage();
+                } else {
+                    renderMediaItems();
+                }
+                
+                updateStats();
+                
+            } catch (error) {
+                console.error('Errore caricamento da Supabase:', error);
+                showMessage('Errore nel caricamento dei contenuti', 'error');
+                
+                // Modalità demo di fallback
+                if (mediaItems.length === 0) {
+                    loadSampleMedia();
+                } else {
+                    filterAndSortMedia();
+                }
+            }
+        }
+
+        // Mostra messaggio nessun contenuto
+        function showNoMediaMessage() {
+            mediaList.innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-${currentType === 'audio' ? 'music' : 'video'}"></i>
+                    <p>Nessun ${currentType === 'audio' ? 'contenuto audio' : 'video musicale'} trovato</p>
+                    <p style="font-size:0.9rem; margin-top:10px;">Prova a cambiare i filtri o carica un nuovo ${currentType === 'audio' ? 'audio' : 'video'}</p>
+                </div>
+            `;
+        }
+
+        // Carica media demo
+        function loadSampleMedia() {
+            const sampleAudio = [
+                {
+                    id: '1',
+                    titolo: 'Summer Vibes',
+                    artista: 'DJ Harmony',
+                    genere: 'elettronica',
+                    url: 'https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3',
+                    durata: 180,
+                    dimensione: 5242880,
+                    data_caricamento: '2023-10-15T14:30:00Z',
+                    tipo: 'audio'
+                },
+                {
+                    id: '2',
+                    titolo: 'Guitar Dreams',
+                    artista: 'Rock Legends',
+                    genere: 'rock',
+                    url: 'https://assets.mixkit.co/music/preview/mixkit-driving-ambition-32.mp3',
+                    durata: 240,
+                    dimensione: 7340032,
+                    data_caricamento: '2023-10-10T09:15:00Z',
+                    tipo: 'audio'
+                }
+            ];
+            
+            const sampleVideo = [
+                {
+                    id: 'v1',
+                    titolo: 'Midnight Jazz Session',
+                    artista: 'Smooth Players',
+                    genere: 'jazz',
+                    url: 'https://assets.mixkit.co/videos/preview/mixkit-close-up-portrait-of-a-singing-woman-3982-large.mp4',
+                    durata: 320,
+                    dimensione: 15728640,
+                    data_caricamento: '2023-10-20T18:45:00Z',
+                    tipo: 'video'
+                },
+                {
+                    id: 'v2',
+                    titolo: 'Urban Beats',
+                    artista: 'City Vibes',
+                    genere: 'hiphop',
+                    url: 'https://assets.mixkit.co/videos/preview/mixkit-woman-singing-while-playing-guitar-3981-large.mp4',
+                    durata: 280,
+                    dimensione: 20971520,
+                    data_caricamento: '2023-10-18T11:20:00Z',
+                    tipo: 'video'
+                }
+            ];
+            
+            mediaItems = currentType === 'audio' ? sampleAudio : sampleVideo;
+            filterAndSortMedia();
+        }
+
+        // Gestisce cambio genere
+        function handleGenreChange() {
+            loadMediaItems();
+        }
+
+        // Gestisce cambio ordinamento
+        function handleSortChange() {
+            loadMediaItems();
+        }
+
+        // Esegui ricerca
+        function performSearch() {
+            currentSearch = searchInput.value.trim();
+            loadMediaItems();
+        }
+
+        // Mostra loading
+        function showLoading() {
+            mediaList.innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Caricamento contenuti ${currentType === 'audio' ? 'audio' : 'video'}...</p>
+                </div>
+            `;
+        }
+
+        // Renderizza contenuti multimediali
+        function renderMediaItems() {
+            if (mediaItems.length === 0) {
+                showNoMediaMessage();
+                return;
+            }
+            
+            mediaList.innerHTML = '';
+            
+            mediaItems.forEach((item, index) => {
+                const mediaCard = document.createElement('div');
+                mediaCard.className = `media-card ${item.tipo}`;
+                mediaCard.dataset.index = index;
+                
+                const durationFormatted = formatDuration(item.durata);
+                const date = new Date(item.data_caricamento);
+                const dateFormatted = date.toLocaleDateString('it-IT');
+                const typeLabel = item.tipo === 'audio' ? 'AUDIO' : 'VIDEO';
+                
+                mediaCard.innerHTML = `
+                    <div class="media-header">
+                        <div>
+                            <div class="media-title">${item.titolo}</div>
+                            <div class="media-artist">${item.artista}</div>
+                        </div>
+                        <div>
+                            <span class="media-type">${typeLabel}</span>
+                            <span class="media-genre">${item.genere}</span>
+                        </div>
+                    </div>
+                    <div class="media-info">
+                        <span><i class="far fa-clock"></i> ${durationFormatted}</span>
+                        <span><i class="far fa-calendar-alt"></i> ${dateFormatted}</span>
+                        <span><i class="fas fa-${item.tipo === 'audio' ? 'file-audio' : 'file-video'}"></i> ${formatFileSize(item.dimensione)}</span>
+                    </div>
+                    <div class="media-controls">
+                        <button class="play-btn" data-index="${index}">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <button class="delete-btn" data-id="${item.id}" data-type="${item.tipo}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                
+                mediaList.appendChild(mediaCard);
+            });
+            
+            // Configura event listeners per le card
+            document.querySelectorAll('.play-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const index = parseInt(btn.dataset.index);
+                    playMedia(index);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const id = btn.dataset.id;
+                    const type = btn.dataset.type;
+                    if (confirm(`Sei sicuro di voler eliminare questo ${type === 'audio' ? 'audio' : 'video'}?`)) {
+                        await deleteMedia(id, type);
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.media-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (!e.target.closest('button')) {
+                        const index = parseInt(card.dataset.index);
+                        playMedia(index);
+                    }
+                });
+            });
+        }
+
+        // Riproduce media
+        function playMedia(index) {
+            if (index < 0 || index >= mediaItems.length) return;
+            
+            const media = mediaItems[index];
+            currentMediaIndex = index;
+            
+            currentTrackTitle.textContent = media.titolo;
+            currentTrackArtist.textContent = media.artista;
+            playerTypeBadge.textContent = media.tipo === 'audio' ? 'AUDIO' : 'VIDEO';
+            
+            // Rilascia il media element precedente
+            if (mediaElement) {
+                mediaElement.pause();
+                mediaElement.removeEventListener('timeupdate', updateProgress);
+                mediaElement.removeEventListener('loadedmetadata', updateDuration);
+            }
+            
+            // Crea nuovo elemento media in base al tipo
+            if (media.tipo === 'audio') {
+                mediaElement = new Audio(media.url);
+                mediaPlayer.classList.remove('video-mode');
+                fullscreenBtn.style.display = 'none';
+            } else {
+                mediaElement = document.createElement('video');
+                mediaElement.src = media.url;
+                mediaElement.controls = false;
+                mediaPlayer.classList.add('video-mode');
+                fullscreenBtn.style.display = 'block';
+            }
+            
+            // Configura event listeners
+            mediaElement.addEventListener('timeupdate', updateProgress);
+            mediaElement.addEventListener('loadedmetadata', updateDuration);
+            mediaElement.addEventListener('ended', playNext);
+            
+            mediaElement.volume = volumeSlider.value / 100;
+            mediaElement.play();
+            isPlaying = true;
+            playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            
+            mediaPlayer.style.display = 'block';
+            
+            // Aggiorna stato delle card
+            document.querySelectorAll('.media-card').forEach(card => {
+                card.classList.remove('playing');
+            });
+            document.querySelector(`.media-card[data-index="${index}"]`).classList.add('playing');
+        }
+
+        // Toggle play/pause
+        function togglePlay() {
+            if (mediaItems.length === 0 || !mediaElement) return;
+            
+            if (isPlaying) {
+                mediaElement.pause();
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+            } else {
+                mediaElement.play();
+                playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // Media precedente
+        function playPrevious() {
+            let newIndex = currentMediaIndex - 1;
+            if (newIndex < 0) newIndex = mediaItems.length - 1;
+            playMedia(newIndex);
+        }
+
+        // Media successivo
+        function playNext() {
+            let newIndex = currentMediaIndex + 1;
+            if (newIndex >= mediaItems.length) newIndex = 0;
+            playMedia(newIndex);
+        }
+
+        // Aggiorna progress bar
+        function updateProgress() {
+            if (mediaElement && mediaElement.duration) {
+                const progressPercent = (mediaElement.currentTime / mediaElement.duration) * 100;
+                progress.style.width = `${progressPercent}%`;
+                
+                currentTimeEl.textContent = formatTime(mediaElement.currentTime);
+            }
+        }
+
+        // Aggiorna durata
+        function updateDuration() {
+            if (mediaElement && mediaElement.duration) {
+                durationEl.textContent = formatTime(mediaElement.duration);
+            }
+        }
+
+        // Toggle fullscreen per video
+        function toggleFullscreen() {
+            if (mediaItems[currentMediaIndex]?.tipo === 'video' && mediaElement) {
+                videoFullscreen.style.display = 'flex';
+                fullscreenVideo.src = mediaElement.src;
+                fullscreenVideo.currentTime = mediaElement.currentTime;
+                fullscreenVideo.play();
+            }
+        }
+
+        // Chiudi fullscreen
+        function closeFullscreen() {
+            videoFullscreen.style.display = 'none';
+            if (mediaElement && mediaItems[currentMediaIndex]?.tipo === 'video') {
+                mediaElement.currentTime = fullscreenVideo.currentTime;
+                fullscreenVideo.pause();
+                fullscreenVideo.src = '';
+            }
+        }
+
+        // Aggiorna statistiche
+        function updateStats() {
+            const audioCount = currentType === 'audio' ? mediaItems.length : 0;
+            const videoCount = currentType === 'video' ? mediaItems.length : 0;
+            
+            totalAudioEl.textContent = audioCount;
+            totalVideoEl.textContent = videoCount;
+            
+            const totalSize = mediaItems.reduce((sum, item) => sum + item.dimensione, 0);
+            totalSizeEl.textContent = formatFileSize(totalSize);
+        }
+
+        // Elimina media
+        async function deleteMedia(id, type) {
+            try {
+                const tableName = type === 'audio' ? 'tracce_audio' : 'video_musicali';
+                
+                const { error } = await supabaseClient
+                    .from(tableName)
+                    .delete()
+                    .eq('id', id);
+                    
+                if (error) throw error;
+                
+                loadMediaItems();
+                
+                // Se il media eliminato è quello attualmente in riproduzione
+                if (mediaItems[currentMediaIndex] && mediaItems[currentMediaIndex].id === id) {
+                    if (mediaElement) mediaElement.pause();
+                    isPlaying = false;
+                    playBtn.innerHTML = '<i class="fas fa-play"></i>';
+                    mediaPlayer.style.display = 'none';
+                }
+                
+                showMessage(`${type === 'audio' ? 'Traccia audio' : 'Video'} eliminato con successo!`, 'success');
+                
+            } catch (error) {
+                console.error('Errore eliminazione:', error);
+                showMessage('Errore nell\'eliminazione', 'error');
+                
+                // Rimuovi localmente per demo
+                mediaItems = mediaItems.filter(item => item.id !== id);
+                renderMediaItems();
+                updateStats();
+            }
+        }
+
+        // Mostra messaggio
+        function showMessage(message, type = 'info') {
+            const messageDiv = document.createElement('div');
+            messageDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 25px;
+                background: ${type === 'success' ? '#4CAF50' : type === 'error' ? '#f44336' : '#2196F3'};
+                color: white;
+                border-radius: 8px;
+                z-index: 3000;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                animation: slideIn 0.3s ease;
+            `;
+            messageDiv.textContent = message;
+            document.body.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => document.body.removeChild(messageDiv), 300);
+            }, 3000);
+            
+            // Aggiungi stili animazione
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Debug database
+        async function debugDatabase() {
+            console.log('=== DEBUG DATABASE ===');
+            console.log('Supabase URL:', SUPABASE_URL);
+            console.log('Tipo corrente:', currentType);
+            console.log('Filtri attivi:');
+            console.log('- Genere:', currentGenre);
+            console.log('- Ricerca:', currentSearch);
+            console.log('- Ordinamento:', currentSort);
+            
+            try {
+                // Test tabelle
+                console.log('\n1. Test tabelle...');
+                
+                const { data: audioData, error: audioError } = await supabaseClient
+                    .from('tracce_audio')
+                    .select('*')
+                    .limit(3);
+                
+                console.log('Audio:', audioData?.length || 0, 'traccie', 'Errore:', audioError);
+                
+                const { data: videoData, error: videoError } = await supabaseClient
+                    .from('video_musicali')
+                    .select('*')
+                    .limit(3);
+                
+                console.log('Video:', videoData?.length || 0, 'video', 'Errore:', videoError);
+                
+                // Test storage
+                console.log('\n2. Test storage...');
+                const { data: buckets } = await supabaseClient.storage.listBuckets();
+                console.log('Buckets disponibili:', buckets);
+                
+                alert(`Debug completato!\nAudio: ${audioData?.length || 0}\nVideo: ${videoData?.length || 0}\nControlla la console per i dettagli.`);
+                
+            } catch (error) {
+                console.error('Debug error:', error);
+                alert('Errore nel debug: ' + error.message);
+            }
+        }
+
+        // Apre modal upload
+        function openUploadModal(type) {
+            const modal = type === 'audio' ? uploadAudioModal : uploadVideoModal;
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Chiude modal
+        function closeModal(type) {
+            const modal = type === 'audio' ? uploadAudioModal : uploadVideoModal;
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            resetUploadForm(type);
+        }
+
+        // Gestisce selezione file
+        function handleFileSelect(type) {
+            const fileInput = type === 'audio' ? audioFileInput : videoFileInput;
+            const fileInfo = type === 'audio' ? audioFileInfo : videoFileInfo;
+            const preview = type === 'audio' ? audioPreview : videoPreview;
+            const file = fileInput.files[0];
+            
+            if (!file) return;
+            
+            // Validazione tipo file
+            const audioTypes = ['audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/m4a', 'audio/x-m4a', 'audio/flac'];
+            const videoTypes = ['video/mp4', 'video/avi', 'video/quicktime', 'video/x-matroska', 'video/webm'];
+            
+            const validTypes = type === 'audio' ? audioTypes : videoTypes;
+            const maxSize = type === 'audio' ? 50 * 1024 * 1024 : 200 * 1024 * 1024;
+            
+            if (!validTypes.includes(file.type)) {
+                showMessage(`Seleziona un file ${type === 'audio' ? 'audio' : 'video'} valido`, 'error');
+                resetFileSelection(type);
+                return;
+            }
+            
+            if (file.size > maxSize) {
+                showMessage(`File troppo grande. Dimensione massima: ${type === 'audio' ? '50MB' : '200MB'}`, 'error');
+                resetFileSelection(type);
+                return;
+            }
+            
+            // Salva file selezionato
+            if (type === 'audio') {
+                selectedAudioFile = file;
+            } else {
+                selectedVideoFile = file;
+            }
+            
+            fileInfo.innerHTML = `
+                <div class="file-details">
+                    <i class="fas fa-file-${type === 'audio' ? 'audio' : 'video'}"></i>
+                    <div>
+                        <p><strong>${file.name}</strong></p>
+                        <p>${formatFileSize(file.size)} • ${file.type}</p>
+                    </div>
+                </div>
+            `;
+            
+            createMediaPreview(type, file);
+        }
+
+        // Crea anteprima media
+        function createMediaPreview(type, file) {
+            const url = URL.createObjectURL(file);
+            const preview = type === 'audio' ? audioPreview : videoPreview;
+            
+            // Rimuovi elemento precedente
+            if (type === 'audio' && modalAudioElement) {
+                modalAudioElement.pause();
+                audioPreview.removeChild(modalAudioElement);
+            } else if (type === 'video' && modalVideoElement) {
+                modalVideoElement.pause();
+                videoPreview.removeChild(modalVideoElement);
+            }
+            
+            // Crea nuovo elemento
+            if (type === 'audio') {
+                modalAudioElement = new Audio(url);
+                modalAudioElement.controls = true;
+                modalAudioElement.style.width = '100%';
+                preview.innerHTML = '';
+                preview.appendChild(modalAudioElement);
+            } else {
+                modalVideoElement = document.createElement('video');
+                modalVideoElement.src = url;
+                modalVideoElement.controls = true;
+                modalVideoElement.style.width = '100%';
+                modalVideoElement.style.maxHeight = '200px';
+                preview.innerHTML = '';
+                preview.appendChild(modalVideoElement);
+            }
+            
+            extractMetadata(type, file);
+        }
+
+        // Estrae metadati
+        function extractMetadata(type, file) {
+            const titleInput = type === 'audio' ? audioTitleInput : videoTitleInput;
+            
+            if (!titleInput.value) {
+                const fileName = file.name.replace(/\.[^/.]+$/, "");
+                titleInput.value = fileName;
+            }
+        }
+
+        // Resetta selezione file
+        function resetFileSelection(type) {
+            if (type === 'audio') {
+                selectedAudioFile = null;
+                audioFileInput.value = '';
+                audioFileInfo.innerHTML = '';
+                audioPreview.innerHTML = '<p>Nessun file selezionato</p>';
+                
+                if (modalAudioElement) {
+                    modalAudioElement.pause();
+                    modalAudioElement = null;
+                }
+            } else {
+                selectedVideoFile = null;
+                videoFileInput.value = '';
+                videoFileInfo.innerHTML = '';
+                videoPreview.innerHTML = '<p>Nessun file selezionato</p>';
+                
+                if (modalVideoElement) {
+                    modalVideoElement.pause();
+                    modalVideoElement = null;
+                }
+            }
+        }
+
+        // Carica media su Supabase
+        async function uploadMedia(type) {
+            const file = type === 'audio' ? selectedAudioFile : selectedVideoFile;
+            const titleInput = type === 'audio' ? audioTitleInput : videoTitleInput;
+            const artistInput = type === 'audio' ? audioArtistInput : videoArtistInput;
+            const genreSelect = type === 'audio' ? audioGenreSelect : videoGenreSelect;
+            const uploadBtn = type === 'audio' ? uploadAudioBtn : uploadVideoBtn;
+            const uploadProgress = type === 'audio' ? audioUploadProgress : videoUploadProgress;
+            const progressBar = type === 'audio' ? audioUploadProgressBar : videoUploadProgressBar;
+            const progressText = type === 'audio' ? audioProgressText : videoProgressText;
+            const uploadResult = type === 'audio' ? audioUploadResult : videoUploadResult;
+            
+            if (!file) {
+                showMessage(`Seleziona un file ${type}`, 'error');
+                return;
+            }
+            
+            if (!titleInput.value.trim()) {
+                showMessage(`Inserisci un titolo per il ${type === 'audio' ? 'audio' : 'video'}`, 'error');
+                titleInput.focus();
+                return;
+            }
+            
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Caricamento in corso...';
+            
+            uploadProgress.style.display = 'block';
+            progressBar.style.width = '0%';
+            progressText.textContent = 'Preparazione...';
+            
+            try {
+                // Per demo, se Supabase non funziona
+                const isSupabaseWorking = await testSupabaseWorking();
+                
+                if (!isSupabaseWorking) {
+                    simulateUpload(type);
+                    return;
+                }
+                
+                const fileExt = file.name.split('.').pop();
+                const fileName = `${Date.now()}_${Math.random().toString(36).substring(2)}.${fileExt}`;
+                const bucketName = type === 'audio' ? 'audio_files' : 'video_files';
+                const filePath = `${type}/${fileName}`;
+                
+                // Ottieni durata
+                const duration = await getMediaDuration(type, file);
+                
+                progressText.textContent = 'Caricamento file...';
+                
+                // Upload su storage
+                const { data: uploadData, error: uploadError } = await supabaseClient.storage
+                    .from(bucketName)
+                    .upload(filePath, file, {
+                        cacheControl: '3600',
+                        upsert: false
+                    });
+                    
+                if (uploadError) throw uploadError;
+                
+                // Ottieni URL pubblico
+                const { data: urlData } = supabaseClient.storage
+                    .from(bucketName)
+                    .getPublicUrl(filePath);
+                    
+                const publicUrl = urlData.publicUrl;
+                
+                progressText.textContent = 'Salvataggio metadati...';
+                
+                // Salva metadati nel database
+                const mediaData = {
+                    titolo: titleInput.value.trim(),
+                    artista: artistInput.value.trim() || 'Artista sconosciuto',
+                    genere: genreSelect.value,
+                    url: publicUrl,
+                    durata: duration,
+                    dimensione: file.size,
+                    data_caricamento: new Date().toISOString()
+                };
+                
+                const tableName = type === 'audio' ? 'tracce_audio' : 'video_musicali';
+                const { data: dbData, error: dbError } = await supabaseClient
+                    .from(tableName)
+                    .insert([mediaData])
+                    .select();
+                    
+                if (dbError) throw dbError;
+                
+                progressBar.style.width = '100%';
+                progressText.textContent = 'Completato!';
+                
+                showUploadSuccess(type, mediaData.titolo);
+                
+            } catch (error) {
+                console.error('Errore caricamento:', error);
+                showUploadError(type, 'Errore: ' + (error.message || 'Caricamento fallito'));
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = `<i class="fas fa-upload"></i> Carica ${type === 'audio' ? 'Traccia Audio' : 'Video Musicale'}`;
+            }
+        }
+
+        // Testa se Supabase funziona
+        async function testSupabaseWorking() {
+            try {
+                await supabaseClient.from('tracce_audio').select('count').limit(1);
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        // Simula upload per demo
+        function simulateUpload(type) {
+            const progressBar = type === 'audio' ? audioUploadProgressBar : videoUploadProgressBar;
+            const progressText = type === 'audio' ? audioProgressText : videoProgressText;
+            const titleInput = type === 'audio' ? audioTitleInput : videoTitleInput;
+            const artistInput = type === 'audio' ? audioArtistInput : videoArtistInput;
+            const genreSelect = type === 'audio' ? audioGenreSelect : videoGenreSelect;
+            const file = type === 'audio' ? selectedAudioFile : selectedVideoFile;
+            
+            let progressValue = 0;
+            const interval = setInterval(() => {
+                progressValue += 5;
+                progressBar.style.width = `${progressValue}%`;
+                progressText.textContent = `Caricamento: ${progressValue}%`;
+                
+                if (progressValue >= 100) {
+                    clearInterval(interval);
+                    
+                    const demoMedia = {
+                        id: `${type === 'audio' ? 'a' : 'v'}${Date.now()}`,
+                        titolo: titleInput.value.trim() || `${type === 'audio' ? 'Traccia' : 'Video'} Demo`,
+                        artista: artistInput.value.trim() || 'Artista Demo',
+                        genere: genreSelect.value,
+                        url: type === 'audio' 
+                            ? 'https://assets.mixkit.co/music/preview/mixkit-tech-house-vibes-130.mp3'
+                            : 'https://assets.mixkit.co/videos/preview/mixkit-close-up-portrait-of-a-singing-woman-3982-large.mp4',
+                        durata: type === 'audio' ? 180 : 320,
+                        dimensione: file ? file.size : (type === 'audio' ? 5242880 : 15728640),
+                        data_caricamento: new Date().toISOString(),
+                        tipo: type
+                    };
+                    
+                    mediaItems.unshift(demoMedia);
+                    
+                    showUploadSuccessDemo(type, demoMedia.titolo);
+                }
+            }, 100);
+        }
+
+        // Mostra successo upload
+        function showUploadSuccess(type, mediaTitle) {
+            const uploadResult = type === 'audio' ? audioUploadResult : videoUploadResult;
+            const progressBar = type === 'audio' ? audioUploadProgressBar : videoUploadProgressBar;
+            const progressText = type === 'audio' ? audioProgressText : videoProgressText;
+            
+            progressBar.style.width = '100%';
+            progressText.textContent = 'Completato!';
+            
+            uploadResult.style.display = 'block';
+            uploadResult.innerHTML = `
+                <div class="success-message">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>${type === 'audio' ? 'Traccia audio' : 'Video'} caricato con successo!</h3>
+                    <p>Il tuo ${type === 'audio' ? 'audio' : 'video'} "${mediaTitle}" è stato aggiunto.</p>
+                    <div class="action-buttons">
+                        <button onclick="closeModalAndRefresh('${type}')" class="upload-btn ${type === 'video' ? 'video' : ''}">
+                            <i class="fas fa-${type === 'audio' ? 'music' : 'video'}"></i> Vai alla Libreria
+                        </button>
+                        <button onclick="resetUploadForm('${type}')" class="cancel-btn">
+                            <i class="fas fa-plus"></i> Carica un altro ${type === 'audio' ? 'audio' : 'video'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Mostra successo upload demo
+        function showUploadSuccessDemo(type, mediaTitle) {
+            const uploadResult = type === 'audio' ? audioUploadResult : videoUploadResult;
+            const progressBar = type === 'audio' ? audioUploadProgressBar : videoUploadProgressBar;
+            const progressText = type === 'audio' ? audioProgressText : videoProgressText;
+            
+            progressBar.style.width = '100%';
+            progressText.textContent = 'Completato!';
+            
+            uploadResult.style.display = 'block';
+            uploadResult.innerHTML = `
+                <div class="success-message">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>${type === 'audio' ? 'Traccia audio' : 'Video'} caricato (Modalità Demo)</h3>
+                    <p>Il ${type === 'audio' ? 'audio' : 'video'} "${mediaTitle}" è stato aggiunto localmente.</p>
+                    <p><small>Configura le tabelle in Supabase per il salvataggio permanente.</small></p>
+                    <div class="action-buttons">
+                        <button onclick="closeModalAndRefresh('${type}')" class="upload-btn ${type === 'video' ? 'video' : ''}">
+                            <i class="fas fa-${type === 'audio' ? 'music' : 'video'}"></i> Aggiorna Libreria
+                        </button>
+                        <button onclick="resetUploadForm('${type}')" class="cancel-btn">
+                            <i class="fas fa-plus"></i> Carica un altro ${type === 'audio' ? 'audio' : 'video'}
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Mostra errore upload
+        function showUploadError(type, errorMessage) {
+            const uploadResult = type === 'audio' ? audioUploadResult : videoUploadResult;
+            
+            uploadResult.style.display = 'block';
+            uploadResult.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Errore nel caricamento</h3>
+                    <p>${errorMessage}</p>
+                    <button onclick="retryUpload('${type}')" class="upload-btn ${type === 'video' ? 'video' : ''}">
+                        <i class="fas fa-redo"></i> Riprova
+                    </button>
+                </div>
+            `;
+        }
+
+        // Ottiene durata media
+        function getMediaDuration(type, file) {
+            return new Promise((resolve) => {
+                const url = URL.createObjectURL(file);
+                
+                if (type === 'audio') {
+                    const audio = new Audio(url);
+                    audio.addEventListener('loadedmetadata', () => {
+                        resolve(Math.floor(audio.duration));
+                        URL.revokeObjectURL(url);
+                    });
+                    audio.addEventListener('error', () => {
+                        resolve(0);
+                        URL.revokeObjectURL(url);
+                    });
+                } else {
+                    const video = document.createElement('video');
+                    video.src = url;
+                    video.addEventListener('loadedmetadata', () => {
+                        resolve(Math.floor(video.duration));
+                        URL.revokeObjectURL(url);
+                    });
+                    video.addEventListener('error', () => {
+                        resolve(0);
+                        URL.revokeObjectURL(url);
+                    });
+                }
+            });
+        }
+
+        // Chiude modal e ricarica
+        function closeModalAndRefresh(type) {
+            closeModal(type);
+            loadMediaItems();
+        }
+
+        // Resetta form upload
+        function resetUploadForm(type) {
+            resetFileSelection(type);
+            
+            if (type === 'audio') {
+                audioTitleInput.value = '';
+                audioArtistInput.value = '';
+                audioGenreSelect.value = 'pop';
+                audioUploadProgress.style.display = 'none';
+                audioUploadResult.style.display = 'none';
+                audioUploadResult.innerHTML = '';
+            } else {
+                videoTitleInput.value = '';
+                videoArtistInput.value = '';
+                videoGenreSelect.value = 'pop';
+                videoUploadProgress.style.display = 'none';
+                videoUploadResult.style.display = 'none';
+                videoUploadResult.innerHTML = '';
+            }
+        }
+
+        // Riprova upload
+        function retryUpload(type) {
+            const uploadResult = type === 'audio' ? audioUploadResult : videoUploadResult;
+            uploadResult.style.display = 'none';
+            uploadMedia(type);
+        }
+
+        // Formatta durata
+        function formatDuration(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // Formatta tempo
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // Formatta dimensione file
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            else if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + ' MB';
+            else return (bytes / 1073741824).toFixed(1) + ' GB';
+        }
+
+        // Funzione helper per ordinamento locale
+        function filterAndSortMedia() {
+            let filteredMedia = [...mediaItems];
+            
+            if (currentGenre !== 'tutti') {
+                filteredMedia = filteredMedia.filter(item => item.genere === currentGenre);
+            }
+            
+            if (currentSearch) {
+                const searchLower = currentSearch.toLowerCase();
+                filteredMedia = filteredMedia.filter(item => 
+                    item.titolo.toLowerCase().includes(searchLower) || 
+                    item.artista.toLowerCase().includes(searchLower)
+                );
+            }
+            
+            const [field, order] = currentSort.split('_');
+            const isAscending = order === 'asc';
+            
+            filteredMedia.sort((a, b) => {
+                let aValue, bValue;
+                
+                switch(field) {
+                    case 'titolo':
+                        aValue = a.titolo.toLowerCase();
+                        bValue = b.titolo.toLowerCase();
+                        break;
+                    case 'durata':
+                        aValue = a.durata;
+                        bValue = b.durata;
+                        break;
+                    case 'data':
+                        aValue = new Date(a.data_caricamento);
+                        bValue = new Date(b.data_caricamento);
+                        break;
+                    case 'tipo':
+                        aValue = a.tipo;
+                        bValue = b.tipo;
+                        break;
+                    default:
+                        aValue = new Date(a.data_caricamento);
+                        bValue = new Date(b.data_caricamento);
+                }
+                
+                if (aValue < bValue) return isAscending ? -1 : 1;
+                if (aValue > bValue) return isAscending ? 1 : -1;
+                return 0;
+            });
+            
+            mediaItems = filteredMedia;
+            renderMediaItems();
+            updateStats();
+        }
+
+        // Espone funzioni globali
+        window.closeModalAndRefresh = closeModalAndRefresh;
+        window.resetUploadForm = resetUploadForm;
+        window.retryUpload = retryUpload;
+    </script>
+</body>
+</html>
